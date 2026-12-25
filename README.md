@@ -11,23 +11,74 @@ You will find content for various instruments, including:
 * **Piano**
 * And other solo instruments.
 
+## 🎵 Scores
+
+<!-- catalog:start -->
+| Composer | Work | Instrument | Key | Style | Difficulty | Type | Download |
+|---|---|---|---|---|---|---|---|
+| Johann Sebastian Bach | Suite No. 2 in B Minor, BWV 1067: VI. Menuet | Electric guitar | B minor | Baroque | Intermediate | Transcription | [PDF](https://github.com/xavierjimenezalban/music-scores/releases/latest/download/bach-js_bwv-1067_06-menuet_electric-guitar.pdf) · [MIDI](https://github.com/xavierjimenezalban/music-scores/releases/latest/download/bach-js_bwv-1067_06-menuet_electric-guitar.midi) |
+<!-- catalog:end -->
+
 ## 📂 Directory Structure
 
-The repository is organized taxonomically to facilitate navigation:
+Only the LilyPond source is versioned. The PDF and MIDI files are compiled from it and published in [Releases](https://github.com/xavierjimenezalban/music-scores/releases/latest).
 
-`instrument / composer / work`
+The scores are organized as `composer / work / piece_instrument.ly`, so all the versions of a work stay together:
 
-Example:
 ```text
-scores/
-├── guitar/
-│   ├── bach-js/              # J.S. Bach (Baroque)
-│   ├── tarrega/              # Francisco Tárrega (Romantic)
-│   └── jimenez-alban-xavier/ # My Original Compositions
-└── piano/
-    └── satie/
+├── scores/
+│   └── bach-js/
+│       └── bwv-1067/
+│           └── 06-menuet_electric-guitar.ly
+├── common/
+│   └── style.ily             # Style shared by all the scores
+├── scripts/
+│   └── catalog.py            # Generates the table above
+├── Makefile
+└── .github/workflows/        # Checks, compiles and publishes the scores
 ```
-🛠 Tools Used
+
+Names are lowercase, with hyphens and no accents:
+
+* **Composer:** surname and initials (`bach-js`, `tarrega-f`). My original compositions go in `jimenez-alban-x`.
+* **Work:** catalogue number (`bwv-1067`) or, if it has none, its title.
+* **Piece:** two-digit movement number and title (`06-menuet`). If the work has a single piece, the name of the work.
+* **Instrument:** after an underscore (`electric-guitar`, `piano`, `guitar-piano` for a duet).
+
+The rest of the catalogue is read from the `\header` of each score:
+
+```lilypond
+\header {
+  title = "Suite No. 2 in B Minor, BWV 1067: VI. Menuet"
+  composer = "Johann Sebastian Bach"
+  arranger = \transcribedBy             % or \arrangedBy; omitted in original works
+  catalog-key = "B minor"
+  catalog-style = "Baroque"
+  catalog-difficulty = "Intermediate"   % Beginner, Intermediate or Advanced
+  catalog-type = "Transcription"        % Original, Transcription, Arrangement or Edition
+}
+```
+
+## ⚙️ Building
+
+Requires GNU LilyPond 2.24, Make and Python 3:
+
+```bash
+make           # compile every score into build/
+make catalog   # update the table of scores in this README
+make check     # check names, data and catalogue
+make dist      # compile and collect the PDF and MIDI files in dist/
+make clean     # remove everything generated
+```
+
+Any LilyPond warning stops the build. Every push to `main` is checked and compiled, and a version tag publishes the files:
+
+```bash
+git tag v2026.12
+git push origin v2026.12
+```
+
+## 🛠 Tools Used
 
 * GNU LilyPond: For text-based music notation.
 

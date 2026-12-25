@@ -1,0 +1,80 @@
+name: Scores
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  LILYPOND_VERSION: 2.24.3
+  LILYPOND_SHA256: 2322509950af1da21269d7bf6e3fbcbca8c09c1d2114db718263af92e15d0487
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check catalogue
+        run: make check
+
+      - name: Install LilyPond
+        run: |
+          file="lilypond-${LILYPOND_VERSION}-linux-x86_64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$file" \
+            "https://gitlab.com/api/v4/projects/lilypond%2Flilypond/packages/generic/lilypond/${LILYPOND_VERSION}/$file"
+          echo "${LILYPOND_SHA256}  $RUNNER_TEMP/$file" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lilypond-${LILYPOND_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Compile
+        run: make dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scores
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: scores
+          path: dist
+
+      - name: Publish
+        run: |
+          newest=$(git ls-remote --tags --refs --sort=-version:refname \
+            "https://github.com/$GH_REPO" 'v*' | head -n 1 | sed 's|.*refs/tags/||')
+          if [ "$TAG" != "$newest" ]; then
+            echo "$TAG is older than $newest: nothing to publish"
+            exit 0
+          fi
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --verify-tag --latest --title "$TAG" --generate-notes
+          fi
+
+          # Only the latest release is kept; the tags of the previous ones stay in git
+          gh release list --limit 100 --json tagName --jq '.[].tagName' |
+            while read -r old; do
+              [ "$old" = "$TAG" ] || gh release delete "$old" --yes
+            done
