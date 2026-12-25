@@ -32,7 +32,7 @@ jobs:
           echo "$RUNNER_TEMP/lilypond-${LILYPOND_VERSION}/bin" >> "$GITHUB_PATH"
 
       - name: Compile
-        run: make dist
+        run: make dist site
 
       - uses: actions/upload-artifact@v7
         with:
@@ -40,6 +40,26 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 7
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site/
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
 
   release:
     if: github.ref_type == 'tag'

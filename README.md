@@ -13,15 +13,17 @@ You will find content for various instruments, including:
 
 ## 🎵 Scores
 
+The whole collection can be browsed at **[xavierjimenezalban.github.io/music-scores](https://xavierjimenezalban.github.io/music-scores/)**.
+
 <!-- catalog:start -->
 | Composer | Work | Instrument | Key | Style | Difficulty | Type | Download |
 |---|---|---|---|---|---|---|---|
-| Johann Sebastian Bach | Suite No. 2 in B Minor, BWV 1067: VI. Menuet | Electric guitar | B minor | Baroque | Intermediate | Transcription | [PDF](https://github.com/xavierjimenezalban/music-scores/releases/latest/download/bach-js_bwv-1067_06-menuet_electric-guitar.pdf) · [MIDI](https://github.com/xavierjimenezalban/music-scores/releases/latest/download/bach-js_bwv-1067_06-menuet_electric-guitar.midi) |
+| Johann Sebastian Bach | Suite No. 2 in B Minor, BWV 1067: VI. Menuet | Electric guitar | B minor | Baroque | Intermediate | Transcription | [View](https://xavierjimenezalban.github.io/music-scores/bach-js_bwv-1067_06-menuet_electric-guitar.pdf) · [PDF](https://github.com/xavierjimenezalban/music-scores/releases/latest/download/bach-js_bwv-1067_06-menuet_electric-guitar.pdf) · [MIDI](https://github.com/xavierjimenezalban/music-scores/releases/latest/download/bach-js_bwv-1067_06-menuet_electric-guitar.midi) |
 <!-- catalog:end -->
 
 ## 📂 Directory Structure
 
-Only the LilyPond source is versioned. The PDF and MIDI files are compiled from it and published in [Releases](https://github.com/xavierjimenezalban/music-scores/releases/latest).
+Only the LilyPond source is versioned. The PDF and MIDI files are compiled from it and published on the [website](https://xavierjimenezalban.github.io/music-scores/) and in [Releases](https://github.com/xavierjimenezalban/music-scores/releases/latest).
 
 The scores are organized as `composer / work / piece_instrument.ly`, so all the versions of a work stay together:
 
@@ -33,7 +35,8 @@ The scores are organized as `composer / work / piece_instrument.ly`, so all the 
 ├── common/
 │   └── style.ily             # Style shared by all the scores
 ├── scripts/
-│   └── catalog.py            # Generates the table above
+│   ├── catalog.py            # Generates the table above and the website
+│   └── index.template.html   # Design of the website
 ├── Makefile
 └── .github/workflows/        # Checks, compiles and publishes the scores
 ```
@@ -68,10 +71,11 @@ make           # compile every score into build/
 make catalog   # update the table of scores in this README
 make check     # check names, data and catalogue
 make dist      # compile and collect the PDF and MIDI files in dist/
+make site      # compile and build the website in site/
 make clean     # remove everything generated
 ```
 
-Any LilyPond warning stops the build. Every push to `main` is checked and compiled, and a version tag publishes the files:
+Any LilyPond warning stops the build. Every push to `main` is checked, compiled and published on the website, and a version tag publishes the files in Releases:
 
 ```bash
 git tag v2026.12
